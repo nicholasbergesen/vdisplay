@@ -8,6 +8,8 @@
 //	vdisplay [-w 1920] [-h 1080] [-log <file>]    add (or reuse) the display and keep it alive; runs until killed
 //	vdisplay -status                               print the active screens and exit
 //
+// Only one copy runs: a second start while one is running exits 0 straight away.
+//
 // It needs administrator rights to open the driver. The driver drops its displays some time after its
 // keep-alive pings stop, so vdisplay pings every 100 ms for as long as it runs; run it at logon (see
 // register-task.ps1). If a Parsec display is already attached when it starts (left by an earlier run),
@@ -200,6 +202,12 @@ func main() {
 	flag.Parse()
 	if *status {
 		printScreens()
+		return
+	}
+	// One copy at a time: register-task.ps1 starts vdisplay every 5 minutes so a stopped one comes back,
+	// and a copy that finds another already running exits 0 at once, so the task records success.
+	name, _ := windows.UTF16PtrFromString(`Localdisplay`)
+	if _, err := windows.CreateMutex(nil, false, name); err == windows.ERROR_ALREADY_EXISTS {
 		return
 	}
 	log.SetFlags(log.LstdFlags)

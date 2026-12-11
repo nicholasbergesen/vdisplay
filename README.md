@@ -18,6 +18,7 @@ Check it with `vdisplay -status`, which prints the active screens, for example `
 
 - It needs administrator rights to open the driver.
 - If a Parsec display is already attached when it starts (left by an earlier run), it reuses that one instead of adding a second.
+- Only one copy runs at a time: a start while vdisplay is already running exits 0 straight away, so the five-minute trigger records success instead of a refused run.
 - When you connect over Remote Desktop, Windows uses the RDP session's own display as usual; the virtual one takes over again for the console.
 - Stopping vdisplay with Ctrl+C removes the display it added; killing it leaves the display until the driver drops it.
 - Tested on Windows 11 Pro (build 26300) with an AMD Radeon iGPU and parsec-vdd 0.45.
